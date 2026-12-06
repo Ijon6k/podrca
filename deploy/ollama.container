@@ -1,0 +1,28 @@
+# PodRCA — Ollama Podman Quadlet Unit (ollama.service)
+#
+# Optional: Use this if you want Ollama itself managed by systemd alongside podrca.service.
+# Install:
+#   mkdir -p ~/.config/containers/systemd/
+#   cp deploy/ollama.container ~/.config/containers/systemd/
+#   systemctl --user daemon-reload
+#   systemctl --user start ollama
+#
+# Pull a model after starting:
+#   podman exec -it podrca-ollama ollama pull qwen2.5-coder:1.5b
+
+[Unit]
+Description=Ollama Local LLM Server for PodRCA
+After=network-online.target
+
+[Container]
+Image=docker.io/ollama/ollama:latest
+ContainerName=podrca-ollama
+PublishPort=11434:11434
+Volume=ollama-data:/root/.ollama
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
