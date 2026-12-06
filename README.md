@@ -189,10 +189,15 @@ podman run --rm \
   -v "$(pwd)/eval:/app/eval:Z" \
   ghcr.io/ijon6k/podrca:latest python eval/evaluate.py
 
-# Or run unit tests / chart plotting locally
+# Generate PNG charts without installing matplotlib on the host
+podman run --rm \
+  -v "$(pwd)/eval:/app/eval:Z" \
+  -w /app docker.io/library/python:3.11-slim \
+  sh -c "pip install -q matplotlib && python eval/plot_eval.py"
+
+# Or run unit tests locally
 pip install -r requirements-dev.txt
 pytest -v
-python eval/plot_eval.py
 ```
 
 ---
