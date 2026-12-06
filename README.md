@@ -180,12 +180,19 @@ bash chaos_testbed/run_chaos_experiments.sh
 ROUNDS=1 bash chaos_testbed/run_random_chaos.sh
 ```
 
-Run unit tests and quantitative evaluation locally:
+Run unit tests or quantitative evaluation (optional):
 
 ```bash
+# Run quantitative evaluation using the PodRCA container (no host Python needed)
+podman run --rm \
+  -v "$(pwd)/reports:/app/reports:ro,Z" \
+  -v "$(pwd)/eval:/app/eval:Z" \
+  ghcr.io/ijon6k/podrca:latest python eval/evaluate.py
+
+# Or run unit tests / chart plotting locally
 pip install -r requirements-dev.txt
 pytest -v
-python eval/evaluate.py
+python eval/plot_eval.py
 ```
 
 ---
