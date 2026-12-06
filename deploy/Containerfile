@@ -1,0 +1,17 @@
+FROM docker.io/library/python:3.11-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    TZ=Asia/Jakarta
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY config/ ./config/
+COPY src/ ./src/
+RUN mkdir -p /app/reports
+
+CMD ["python", "src/main.py"]

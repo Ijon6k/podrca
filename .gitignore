@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Keep folder structure & READMEs, ignore generated reports
+reports/*
+!reports/README.md
+
+# Keep folder structure, README, and generic example; ignore custom/private SOPs
+config/knowledge_base/*
+!config/knowledge_base/README.md
+!config/knowledge_base/example_troubleshooting.md
+
+# Keep eval scripts & README, ignore generated evaluation outputs
+eval/*.csv
+eval/*.json
+eval/*.png
+
+# OS
+.DS_Store

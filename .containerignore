@@ -1,0 +1,17 @@
+.git/
+.github/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+reports/*
+eval/*
+tests/*
+chaos_testbed/*
+config/knowledge_base/*
+!config/knowledge_base/README.md
+!config/knowledge_base/example_troubleshooting.md
+*.md
+!config/knowledge_base/*.md
