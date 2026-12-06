@@ -1,0 +1,32 @@
+services:
+  ollama:
+    image: docker.io/ollama/ollama:latest
+    container_name: podrca-ollama
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  podrca:
+    image: ghcr.io/ijon6k/podrca:latest
+    container_name: podrca
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    security_opt:
+      - label:disable
+    environment:
+      - PODMAN_SOCK=/run/podman/podman.sock
+      - OLLAMA_URL=http://ollama:11434/api/generate
+      - OLLAMA_MODEL=qwen2.5-coder:1.5b
+      - DEDUP_COOLDOWN_SECONDS=15
+      - IGNORE_EXIT_CODES=0
+      - TZ=Asia/Jakarta
+    volumes:
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/podman/podman.sock:/run/podman/podman.sock
+      - ../config/knowledge_base:/app/config/knowledge_base:ro,Z
+      - ../reports:/app/reports:Z
+
+volumes:
+  ollama_data:

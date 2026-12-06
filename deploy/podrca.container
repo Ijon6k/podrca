@@ -1,0 +1,38 @@
+# PodRCA — Podman Quadlet Unit for Rootless Systemd (podrca.service)
+#
+# Install from the root of your cloned podrca directory:
+#   mkdir -p ~/.config/containers/systemd/
+#   sed "s|__PODRCA_DIR__|$(pwd)|g" deploy/podrca.container > ~/.config/containers/systemd/podrca.container
+#   systemctl --user daemon-reload
+#   systemctl --user start podrca
+#
+# To change paths later (e.g., if you move the repo), edit the two Volume= lines in:
+#   ~/.config/containers/systemd/podrca.container
+# then run: systemctl --user daemon-reload && systemctl --user restart podrca
+
+[Unit]
+Description=PodRCA — Rootless Podman Incident Triage Agent
+After=network-online.target podman.socket
+Requires=podman.socket
+
+[Container]
+Image=ghcr.io/ijon6k/podrca:latest
+ContainerName=podrca
+SecurityLabelDisable=true
+Volume=%t/podman/podman.sock:/run/podman/podman.sock
+Volume=__PODRCA_DIR__/config/knowledge_base:/app/config/knowledge_base:ro,Z
+Volume=__PODRCA_DIR__/reports:/app/reports:Z
+Environment=PODMAN_SOCK=/run/podman/podman.sock
+Environment=OLLAMA_URL=http://host.containers.internal:11434/api/generate
+Environment=OLLAMA_MODEL=qwen2.5-coder:1.5b
+Environment=DEDUP_COOLDOWN_SECONDS=15
+Environment=IGNORE_EXIT_CODES=0
+Environment=TZ=Asia/Jakarta
+AddHost=host.containers.internal:host-gateway
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
