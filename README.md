@@ -46,7 +46,40 @@ git clone https://github.com/Ijon6k/podrca.git
 cd podrca
 ```
 
-### Option 1: Podman Compose using GHCR Image (Recommended)
+### Option 1: Systemd Quadlet — `podrca.service` + `ollama.service` (Recommended for Server)
+
+Use Quadlet when running PodRCA as a persistent server daemon that starts automatically on boot and logs to `journalctl`. Both `podrca` and `ollama` are managed by `systemd --user`.
+
+Run these commands from the root of your cloned `podrca` directory so `$(pwd)` automatically binds your current folder:
+
+```bash
+# 1. Install Quadlet units (skip ollama.container if Ollama already runs on your host)
+mkdir -p ~/.config/containers/systemd/
+cp deploy/ollama.container ~/.config/containers/systemd/
+sed "s|__PODRCA_DIR__|$(pwd)|g" deploy/podrca.container > ~/.config/containers/systemd/podrca.container
+
+# 2. Reload systemd and start both services
+systemctl --user daemon-reload
+systemctl --user start ollama podrca
+
+# 3. Pull a lightweight local model into Ollama
+podman exec -it podrca-ollama ollama pull qwen2.5-coder:1.5b
+```
+
+**Managing the systemd services:**
+```bash
+systemctl --user status podrca ollama
+journalctl --user -u podrca -f
+systemctl --user restart podrca
+systemctl --user stop podrca ollama
+```
+
+**Changing paths later:** If you move the cloned folder, open `~/.config/containers/systemd/podrca.container`, update the two `Volume=` lines for `config/knowledge_base` and `reports`, then reload:
+```bash
+systemctl --user daemon-reload && systemctl --user restart podrca
+```
+
+### Option 2: Podman Compose using GHCR Image (Quick Start / All-in-One)
 
 `deploy/compose.yml` pulls the prebuilt `ghcr.io/ijon6k/podrca:latest` image and starts a local `ollama` container. All volume mounts are relative to the cloned folder.
 
@@ -62,40 +95,13 @@ podman exec -it podrca-ollama ollama pull qwen2.5-coder:1.5b
 podman logs -f podrca
 ```
 
-### Option 2: Podman Compose — Build from Source
+### Option 3: Podman Compose — Build from Source
 
 `deploy/compose.local.yml` builds `localhost/podrca:local` directly from `deploy/Containerfile`:
 
 ```bash
 podman compose -f deploy/compose.local.yml up -d --build
 podman exec -it podrca-ollama ollama pull qwen2.5-coder:1.5b
-```
-
-### Option 3: Systemd Quadlet (`podrca.service`)
-
-If you already run Ollama on the host (port `11434`) and want PodRCA managed by `systemd --user`, use `deploy/podrca.container`.
-
-Run this from the root of your cloned `podrca` directory so `$(pwd)` automatically binds your current folder:
-
-```bash
-mkdir -p ~/.config/containers/systemd/
-sed "s|__PODRCA_DIR__|$(pwd)|g" deploy/podrca.container > ~/.config/containers/systemd/podrca.container
-
-systemctl --user daemon-reload
-systemctl --user start podrca
-```
-
-**Managing the systemd service:**
-```bash
-systemctl --user status podrca
-journalctl --user -u podrca -f
-systemctl --user restart podrca
-systemctl --user stop podrca
-```
-
-**Changing paths later:** If you move the cloned folder, open `~/.config/containers/systemd/podrca.container`, update the two `Volume=` lines for `config/knowledge_base` and `reports`, then reload:
-```bash
-systemctl --user daemon-reload && systemctl --user restart podrca
 ```
 
 ---
@@ -131,7 +137,7 @@ To switch models, set `OLLAMA_MODEL` in `deploy/compose.yml` (or `~/.config/cont
 | `src/` | Core async Python daemon (`socket_listener.py`, `log_parser.py`, `lexical_rag.py`, `ai_client.py`, `main.py`). | Yes |
 | `config/knowledge_base/` | Markdown troubleshooting SOPs indexed by BM25 at startup. | Only `README.md` and `example_troubleshooting.md` (custom `.md` files are gitignored). |
 | `reports/` | Generated RCA Markdown reports (`YYYY-MM-DD_HH-MM-SS_<name>.md`) and `incidents_index.json`. | Only `README.md` (all generated reports are gitignored). |
-| `deploy/` | `Containerfile`, `compose.yml` (GHCR), `compose.local.yml` (local build), and `podrca.container` (Quadlet). | Yes |
+| `deploy/` | `Containerfile`, `podrca.container` & `ollama.container` (Quadlet), `compose.yml` (GHCR), and `compose.local.yml` (local build). | Yes |
 | `chaos_testbed/` | Shell/Python scripts to inject real Podman container failures for end-to-end verification. | Yes |
 | `eval/` | Scripts (`evaluate.py`, `plot_eval.py`) to compute accuracy, structure validity, and latency metrics. | Scripts & `README.md` only (`*.csv`, `*.json`, `*.png` are gitignored). |
 | `tests/` | Automated `pytest` unit and pipeline suite. | Yes |

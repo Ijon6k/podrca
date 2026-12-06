@@ -12,8 +12,9 @@
 
 [Unit]
 Description=PodRCA — Rootless Podman Incident Triage Agent
-After=network-online.target podman.socket
+After=network-online.target podman.socket ollama.service
 Requires=podman.socket
+Wants=ollama.service
 
 [Container]
 Image=ghcr.io/ijon6k/podrca:latest
